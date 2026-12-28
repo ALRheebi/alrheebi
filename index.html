@@ -568,6 +568,78 @@
 
     @keyframes fieldIn { to { opacity: 1; transform: translateY(0); } }
 
+    /* OTP Modal Elements */
+    .status-icon.otp {
+      background: rgba(207, 166, 77, 0.14);
+      color: #f0ca72;
+      box-shadow: 0 0 0 8px rgba(207, 166, 77, 0.08);
+    }
+
+    .otp-input {
+      width: 100%;
+      text-align: center;
+      font-size: 1.75rem !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.42em;
+      padding: 14px 12px 14px 2px !important;
+      direction: ltr;
+      margin: 6px 0 8px;
+      border: 1.5px solid rgba(255, 255, 255, 0.18) !important;
+      background: rgba(10, 14, 17, 0.92) !important;
+      color: #ffffff !important;
+    }
+
+    .otp-input:focus {
+      border-color: var(--ly-green) !important;
+      box-shadow: 0 0 0 4px rgba(30, 168, 74, 0.2) !important;
+    }
+
+    .otp-test-banner {
+      display: none;
+      background: rgba(207, 166, 77, 0.12);
+      border: 1px dashed rgba(207, 166, 77, 0.55);
+      color: #f6dc9b;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .otp-test-banner.show { display: block; }
+
+    .otp-error {
+      min-height: 1.2em;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #ff707a;
+      margin: 0 0 14px;
+    }
+
+    .otp-actions-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 0.84rem;
+    }
+
+    .btn-link {
+      background: none;
+      border: none;
+      padding: 4px 6px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #69e08c;
+      cursor: pointer;
+      transition: opacity 0.2s ease, color 0.2s ease;
+    }
+    .btn-link:hover:not(:disabled) { color: #92f0ae; text-decoration: underline; }
+    .btn-link:disabled { color: var(--text-muted); cursor: not-allowed; opacity: 0.75; }
+    .btn-link.muted { color: var(--text-muted); font-weight: 600; }
+    .btn-link.muted:hover:not(:disabled) { color: #e2ebe6; }
+
     /* Toast */
     .toast-container {
       position: fixed;
@@ -666,7 +738,7 @@
         <div class="notice">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
           <div>
-            <strong>ملاحظة:</strong> جميع الحقول إلزامية. يُرجى إدخال بياناتك بدقة بالأرقام الإنجليزية (0-9) كما تظهر في مستنداتك الرسمية؛ يمنع النظام تكرار التسجيل تلقائياً عند تطابق الرقم الوطني أو رقم الهاتف أو الاسم الرباعي.
+            <strong>ملاحظة:</strong> جميع الحقول إلزامية. يُرجى إدخال بياناتك بدقة بالأرقام الإنجليزية (0-9)؛ سيصلك رمز تحقق (SMS) إلى رقم هاتفك لتأكيد التسجيل، كما يمنع النظام التكرار تلقائياً.
           </div>
         </div>
 
@@ -775,7 +847,7 @@
         <div class="btn-row">
           <button type="submit" id="submitBtn" class="btn btn-primary">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-            إرسال وتأكيد التسجيل
+            إرسال رمز التحقق ومتابعة التسجيل
           </button>
           <button type="button" class="btn btn-secondary" id="resetFormBtn">مسح الحقول</button>
         </div>
@@ -790,6 +862,39 @@
       </span>
       بياناتك محمية ومحفوظة بسرية تامة في قاعدة بيانات خريجين - ليبيا
     </footer>
+  </div>
+
+  <!-- OTP Verification Modal -->
+  <div id="otpModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="otpTitle">
+    <div class="modal" id="otpModalBox">
+      <div class="modal-top-bar"></div>
+      <div class="status-icon otp">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+          <line x1="12" y1="18" x2="12.01" y2="18"/>
+        </svg>
+      </div>
+      <h2 id="otpTitle" style="margin: 0 0 6px;">تأكيد رقم الهاتف</h2>
+      <p id="otpSubtitle" style="color: var(--text-muted); font-size: 0.9rem; margin: 0 0 12px;"></p>
+      <div id="otpTestNotice" class="otp-test-banner"></div>
+      <input
+        type="text"
+        id="otpCodeInput"
+        class="otp-input"
+        dir="ltr"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        maxlength="6"
+        placeholder="000000"
+        aria-label="رمز التحقق المكوّن من 6 أرقام"
+      />
+      <p id="otpErrorHint" class="otp-error"></p>
+      <button type="button" class="btn btn-primary" style="width: 100%; min-width: 0;" id="verifyOtpBtn">تأكيد الرمز وإتمام التسجيل</button>
+      <div class="otp-actions-row">
+        <button type="button" class="btn-link" id="resendOtpBtn" disabled>إعادة إرسال الرمز (60)</button>
+        <button type="button" class="btn-link muted" id="cancelOtpBtn">تعديل البيانات</button>
+      </div>
+    </div>
   </div>
 
   <!-- Success Modal -->
@@ -948,11 +1053,109 @@
         return 'GR-' + part + '-' + rnd;
       }
 
+      let pendingRecord = null;
+      let resendTimer = null;
+      let resendSeconds = 0;
+
+      function stopResendTimer() {
+        if (resendTimer) {
+          clearInterval(resendTimer);
+          resendTimer = null;
+        }
+      }
+
+      function startResendTimer(seconds) {
+        stopResendTimer();
+        resendSeconds = seconds;
+        const btn = $('resendOtpBtn');
+        btn.disabled = true;
+        btn.textContent = `إعادة إرسال الرمز (${resendSeconds})`;
+        resendTimer = setInterval(() => {
+          resendSeconds--;
+          if (resendSeconds <= 0) {
+            stopResendTimer();
+            btn.disabled = false;
+            btn.textContent = 'إعادة إرسال الرمز الآن';
+          } else {
+            btn.textContent = `إعادة إرسال الرمز (${resendSeconds})`;
+          }
+        }, 1000);
+      }
+
+      function shakeOtpBox() {
+        const box = $('otpModalBox');
+        box.classList.remove('shake');
+        void box.offsetWidth;
+        box.classList.add('shake');
+      }
+
+      function openOtpModal(phone, testMode, testPin) {
+        $('otpSubtitle').textContent = `أدخل رمز التحقق المكوّن من 6 أرقام المرسل إلى الرقم ${phone}`;
+        $('otpCodeInput').value = '';
+        $('otpErrorHint').textContent = '';
+
+        const testBanner = $('otpTestNotice');
+        if (testMode && testPin) {
+          testBanner.textContent = `وضع التجربة مفعّل (لم يُخصم رصيد): رمز الاختبار هو ${testPin}`;
+          testBanner.classList.add('show');
+        } else {
+          testBanner.textContent = '';
+          testBanner.classList.remove('show');
+        }
+
+        $('otpModal').classList.add('open');
+        startResendTimer(60);
+        setTimeout(() => $('otpCodeInput').focus(), 120);
+      }
+
+      function closeOtpModal() {
+        stopResendTimer();
+        $('otpModal').classList.remove('open');
+      }
+
+      async function postToAppsScript(payload) {
+        const resp = await fetch(ENDPOINT_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const data = await resp.json().catch(() => null);
+        if (!data) {
+          throw new Error('تعذر قراءة رد الخادم.');
+        }
+        return data;
+      }
+
+      async function requestOtpForRecord(record) {
+        return await postToAppsScript({
+          action: 'send_otp',
+          fullName: record.fullName,
+          phone: record.phone,
+          nationalId: record.nationalId,
+          email: record.email
+        });
+      }
+
       function clearForm() {
         $('registerForm').reset();
+        pendingRecord = null;
         updateSmartHints();
         updateProgress();
       }
+
+      $('otpCodeInput').addEventListener('input', (e) => {
+        const digitsOnly = toLatinDigits(e.target.value).replace(/\D+/g, '').slice(0, 6);
+        if (digitsOnly !== e.target.value) e.target.value = digitsOnly;
+        if ($('otpErrorHint').textContent) $('otpErrorHint').textContent = '';
+      });
+
+      $('otpCodeInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          $('verifyOtpBtn').click();
+        }
+      });
 
       $('resetFormBtn').addEventListener('click', () => {
         clearForm();
@@ -1002,26 +1205,10 @@
         const btn = $('submitBtn');
         const originalHtml = btn.innerHTML;
         btn.disabled = true;
-        btn.innerHTML = '<span class="spinner"></span> جاري التحقق والإرسال...';
+        btn.innerHTML = '<span class="spinner"></span> جاري التحقق وإرسال الرمز...';
 
         try {
-          // 1. Check duplicate against the database (non-blocking if CORS prevents reading response)
-          try {
-            const checkUrl = `${ENDPOINT_URL}?action=check&nationalId=${encodeURIComponent(nationalId)}&phone=${encodeURIComponent(phone)}&fullName=${encodeURIComponent(fullName)}`;
-            const chkResp = await fetch(checkUrl, { method: 'GET', redirect: 'follow' });
-            if (chkResp.ok) {
-              const chkData = await chkResp.json().catch(() => null);
-              if (chkData && chkData.exists) {
-                showErrorModal(chkData.reason || 'البيانات مسجلة مسبقاً، لا يمكن إعادة التسجيل.');
-                return;
-              }
-            }
-          } catch (chkErr) {
-            // Continue to POST where server-side duplicate check also runs
-          }
-
           const record = {
-            action: 'register',
             id: generateId(),
             fullName,
             phone,
@@ -1041,55 +1228,112 @@
             createdAt: new Date().toISOString()
           };
 
-          // 2. Send POST with redirect follow; fallback to no-cors so Google Apps Script always receives data
-          let savedOk = false;
-          try {
-            const resp = await fetch(ENDPOINT_URL, {
-              method: 'POST',
-              redirect: 'follow',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify(record)
-            });
-            const resJson = await resp.json().catch(() => null);
+          const otpRes = await requestOtpForRecord(record);
 
-            if (resJson && resJson.status === 'duplicate') {
-              showErrorModal(resJson.message || 'البيانات مسجلة مسبقاً، لا يمكن إعادة التسجيل.');
-              return;
-            }
-            if (resJson && resJson.status === 'error') {
-              showErrorModal('حدث خطأ أثناء حفظ البيانات في قاعدة البيانات: ' + (resJson.message || ''));
-              return;
-            }
-            if (resp.ok || resp.type === 'opaque') {
-              savedOk = true;
-            }
-          } catch (postErr) {
-            // Fallback for browsers that block CORS redirect on Apps Script POST
-            await fetch(ENDPOINT_URL, {
-              method: 'POST',
-              mode: 'no-cors',
-              redirect: 'follow',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify(record)
-            });
-            savedOk = true;
+          if (otpRes.status === 'duplicate') {
+            showErrorModal(otpRes.message || 'البيانات مسجلة مسبقاً، لا يمكن إعادة التسجيل.');
+            return;
           }
-
-          if (!savedOk) {
-            showErrorModal('تعذر الاتصال بقاعدة البيانات حالياً. يرجى المحاولة مرة أخرى بعد قليل.');
+          if (otpRes.status === 'cooldown') {
+            pendingRecord = record;
+            openOtpModal(phone, false, null);
+            $('otpErrorHint').textContent = otpRes.message || 'يرجى الانتظار قليلاً قبل طلب رمز جديد.';
+            return;
+          }
+          if (otpRes.status !== 'otp_sent') {
+            showErrorModal(otpRes.message || 'تعذر إرسال رمز التحقق حالياً. يرجى المحاولة بعد قليل.');
             return;
           }
 
-          $('successSummary').textContent = `رقم التسجيل المرجعي: ${record.id} — ${record.fullName}. تم إرسال بياناتك بنجاح.`;
-          $('successModal').classList.add('open');
-          clearForm();
+          pendingRecord = record;
+          openOtpModal(phone, !!otpRes.testMode, otpRes.testPin || null);
+          showToast(otpRes.testMode ? 'تم توليد رمز الاختبار بنجاح' : 'تم إرسال رمز التحقق إلى هاتفك');
         } catch (err) {
-          showErrorModal('تعذر إرسال البيانات إلى قاعدة البيانات. تأكد من اتصالك بالإنترنت ومن أن صلاحية النشر في Apps Script مضبوطة على (أي شخص / Anyone).');
+          showErrorModal('تعذر الاتصال بخادم التحقق حالياً. تأكد من اتصالك بالإنترنت ومن تحديث النشر في Google Apps Script بصلاحية (أي شخص / Anyone).');
         } finally {
           btn.disabled = false;
           btn.innerHTML = originalHtml;
         }
       });
+
+      $('verifyOtpBtn').addEventListener('click', async () => {
+        if (!pendingRecord) return;
+        const otp = toLatinDigits($('otpCodeInput').value.trim());
+        if (!/^\d{4,6}$/.test(otp)) {
+          $('otpErrorHint').textContent = 'يرجى إدخال رمز التحقق الصحيح (أرقام فقط).';
+          shakeOtpBox();
+          $('otpCodeInput').focus();
+          return;
+        }
+
+        const btn = $('verifyOtpBtn');
+        const originalText = btn.textContent;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span> جاري التأكيد والحفظ...';
+        $('otpErrorHint').textContent = '';
+
+        try {
+          const res = await postToAppsScript({
+            ...pendingRecord,
+            action: 'verify_and_save',
+            otp
+          });
+
+          if (res.status === 'ok') {
+            const doneId = res.id || pendingRecord.id;
+            const doneName = pendingRecord.fullName;
+            closeOtpModal();
+            $('successSummary').textContent = `رقم التسجيل المرجعي: ${doneId} — ${doneName}. تم تأكيد رقم الهاتف وحفظ بياناتك بنجاح.`;
+            $('successModal').classList.add('open');
+            clearForm();
+            return;
+          }
+
+          if (res.status === 'duplicate') {
+            closeOtpModal();
+            showErrorModal(res.message || 'البيانات مسجلة مسبقاً، لا يمكن إعادة التسجيل.');
+            return;
+          }
+
+          $('otpErrorHint').textContent = res.message || 'رمز التحقق غير صحيح أو منتهي الصلاحية.';
+          shakeOtpBox();
+          $('otpCodeInput').focus();
+        } catch (err) {
+          $('otpErrorHint').textContent = 'تعذر الاتصال بالخادم للتحقق من الرمز. حاول مرة أخرى.';
+          shakeOtpBox();
+        } finally {
+          btn.disabled = false;
+          btn.textContent = originalText;
+        }
+      });
+
+      $('resendOtpBtn').addEventListener('click', async () => {
+        if (!pendingRecord || resendSeconds > 0) return;
+        const btn = $('resendOtpBtn');
+        btn.disabled = true;
+        btn.textContent = 'جاري إعادة الإرسال...';
+        $('otpErrorHint').textContent = '';
+
+        try {
+          const otpRes = await requestOtpForRecord(pendingRecord);
+          if (otpRes.status === 'otp_sent') {
+            startResendTimer(60);
+            if (otpRes.testMode && otpRes.testPin) {
+              $('otpTestNotice').textContent = `وضع التجربة مفعّل (لم يُخصم رصيد): رمز الاختبار هو ${otpRes.testPin}`;
+              $('otpTestNotice').classList.add('show');
+            }
+            showToast('تم إرسال رمز تحقق جديد');
+          } else {
+            $('otpErrorHint').textContent = otpRes.message || 'تعذر إعادة إرسال الرمز حالياً.';
+            startResendTimer(30);
+          }
+        } catch (err) {
+          $('otpErrorHint').textContent = 'حدث خطأ أثناء إعادة إرسال الرمز.';
+          startResendTimer(20);
+        }
+      });
+
+      $('cancelOtpBtn').addEventListener('click', closeOtpModal);
 
       $('closeSuccessModalBtn').addEventListener('click', () => $('successModal').classList.remove('open'));
       $('closeErrorModalBtn').addEventListener('click', () => $('errorModal').classList.remove('open'));
